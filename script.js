@@ -362,3 +362,73 @@ loadingStyle.textContent = `
     }
 `;
 document.head.appendChild(loadingStyle);
+
+// 드래그 기능
+document.addEventListener('DOMContentLoaded', () => {
+    const container = document.getElementById('heroContainer');
+    const draggableElements = document.querySelectorAll('.draggable');
+    
+    draggableElements.forEach(element => {
+        let isDragging = false;
+        let startX, startY, initialX, initialY;
+        
+        // 마우스 이벤트
+        element.addEventListener('mousedown', (e) => {
+            isDragging = true;
+            element.classList.add('dragging');
+            
+            startX = e.clientX;
+            startY = e.clientY;
+            
+            const rect = element.getBoundingClientRect();
+            const containerRect = container.getBoundingClientRect();
+            
+            initialX = rect.left - containerRect.left;
+            initialY = rect.top - containerRect.top;
+            
+            e.preventDefault();
+        });
+        
+        document.addEventListener('mousemove', (e) => {
+            if (!isDragging) return;
+            
+            const deltaX = e.clientX - startX;
+            const deltaY = e.clientY - startY;
+            
+            let newX = initialX + deltaX;
+            let newY = initialY + deltaY;
+            
+            // 경계 제한 (큰 원 안에만)
+            const elementSize = element.offsetWidth;
+            const containerSize = container.offsetWidth;
+            const maxX = containerSize - elementSize;
+            const maxY = containerSize - elementSize;
+            
+            newX = Math.max(0, Math.min(newX, maxX));
+            newY = Math.max(0, Math.min(newY, maxY));
+            
+            element.style.left = newX + 'px';
+            element.style.top = newY + 'px';
+            element.style.right = 'auto';
+            element.style.bottom = 'auto';
+            element.style.transform = 'none';
+        });
+        
+        document.addEventListener('mouseup', () => {
+            if (!isDragging) return;
+            
+            isDragging = false;
+            element.classList.remove('dragging');
+            
+            // 원래 위치로 복귀
+            const originalX = element.dataset.originalX;
+            const originalY = element.dataset.originalY;
+            
+            element.style.left = originalX;
+            element.style.top = originalY;
+            element.style.right = 'auto';
+            element.style.bottom = 'auto';
+            element.style.transform = originalX === '50%' ? 'translateX(-50%)' : 'none';
+        });
+    });
+});
